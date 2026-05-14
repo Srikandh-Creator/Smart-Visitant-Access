@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check Out</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Azonix&display=swap');
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', Arial, sans-serif;
+            background: #000;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            height: 100vh;
+            overflow-y: auto; /* Allow vertical scrolling */
+            overflow-x: hidden; /* Prevent horizontal scrolling */
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(15px);
+            margin: auto;
+            transition: transform 0.5s ease;
+        }
+
+        .container:hover {
+            transform: scale(1.05);
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #bbff00;
+            font-family: 'Azonix', sans-serif;
+            text-shadow: 2px 2px 6px rgba(255, 255, 255, 0.5);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #fff;
+            text-align: left;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .button {
+            background: #bbff00;
+            border: none;
+            border-radius: 12px;
+            color: #000;
+            font-size: 1.1em;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(187, 255, 0, 0.6);
+        }
+
+        .background-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.7;
+            object-fit: cover;
+            filter: blur(2px);
+        }
+
+        .back-button {
+            margin-top: 20px;
+            padding: 12px 20px;
+            font-size: 1.2em;
+            background-color: #bbff00;
+            color: #000;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .back-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(187, 255, 0, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <img src="static/clg1.jpg" alt="Background" class="background-image">
+    <div class="container">
+        <h1>Check Out</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Purpose</th>
+                    <th>Mode of Registration</th>
+                    <th>Check In Time</th>
+                    <th>Check Out Time</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for visitor in visitors %}
+                <tr>
+                    <td>{{ visitor.name }}</td>
+                    <td>{{ visitor.purpose }}</td>
+                    <td>{{ visitor.mode_of_registration }}</td>
+                    <td>{{ visitor.checkin_time }}</td>
+                    <td>{{ visitor.checkout_time }}</td>
+                    <td>
+                        <form method="POST" style="display:inline;">
+                            <input type="hidden" name="visitor_id" value="{{ visitor.id }}">
+                            <input type="hidden" name="action" value="check_out">
+                            <button type="submit" class="button">Check Out</button>
+                        </form>
+                        <form method="POST" style="display:inline;">
+                            <input type="hidden" name="visitor_id" value="{{ visitor.id }}">
+                            <input type="hidden" name="action" value="edit">
+                            <button type="submit" class="button">Edit</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <button class="back-button" onclick="location.href='{{ url_for('home') }}'">Back to Home</button>
+    </div>
+</body>
+</html>

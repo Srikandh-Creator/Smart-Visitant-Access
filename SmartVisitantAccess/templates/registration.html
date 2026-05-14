@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visitor Registration</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Azonix&display=swap');
+
+        /* Animation for glowing text */
+        @keyframes glow {
+            0% {
+                text-shadow: 0 0 5px #bbff00, 0 0 10px #bbff00, 0 0 15px #bbff00, 0 0 20px #bbff00, 0 0 25px #bbff00;
+            }
+
+            50% {
+                text-shadow: 0 0 10px #bbff00, 0 0 20px #bbff00, 0 0 30px #bbff00, 0 0 40px #bbff00, 0 0 50px #bbff00;
+            }
+
+            100% {
+                text-shadow: 0 0 5px #bbff00, 0 0 10px #bbff00, 0 0 15px #bbff00, 0 0 20px #bbff00, 0 0 25px #bbff00;
+            }
+        }
+
+        /* Overall Page Styles */
+        body {
+            margin: 0;
+            font-family: 'Poppins', Arial, sans-serif;
+            background: #000;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            width: 100%;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(255, 255, 255, 0.2);
+        }
+
+        header h1 {
+            font-family: 'Azonix', sans-serif;
+            color: #bbff00;
+            font-size: 2em;
+            margin: 0;
+            text-shadow: 2px 2px 6px rgba(255, 255, 255, 0.5);
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        /* Form Container */
+        .form-container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            transition: transform 0.5s ease;
+        }
+
+        .form-container:hover {
+            transform: scale(1.05);
+        }
+
+        h2 {
+            text-align: center;
+            color: #bbff00;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        input {
+            padding: 10px;
+            margin-bottom: 20px;
+            font-size: 16px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            opacity: 0.75;
+        }
+
+        button {
+            padding: 10px;
+            font-size: 18px;
+            background-color: #bbff00;
+            color: #000;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+        }
+
+        button:hover {
+            background-color: #a8e600;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(187, 255, 0, 0.6);
+        }
+
+        .success-message {
+            display: none;
+            margin-top: 20px;
+            text-align: center;
+            color: #5cb85c;
+        }
+
+        .back-button {
+            display: inline-block;
+            padding: 10px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #000;
+            background-color: #bbff00;
+            border-radius: 12px;
+            text-decoration: none;
+            transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+            margin-top: 20px;
+        }
+
+        .back-button:hover {
+            background-color: #a8e600;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(187, 255, 0, 0.6);
+        }
+
+        .background-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.7;
+            object-fit: cover;
+            filter: blur(2px);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header Section with Logo and App Name -->
+    <header>
+        <h1>Smart Visitant Access</h1>
+    </header>
+
+    <!-- Background Image -->
+    <img src="static/clg1.jpg" alt="Background" class="background-image">
+
+    <!-- Registration Form Section -->
+    <div class="form-container">
+        <h2>Visitor Registration</h2>
+        <form id="registrationForm" method="POST" action="{{ url_for('registration') }}" onsubmit="return validateForm()">
+            <label for="visitorName">Visitor Name:</label>
+            <input type="text" id="visitorName" name="visitorName" required>
+
+            <label for="age">Age:</label>
+            <input type="number" id="age" name="age" min="10" max="90" required>
+
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required>
+
+            <label for="purpose">Purpose of Visit:</label>
+            <input type="text" id="purpose" name="purpose" required>
+
+            <button type="submit">Register</button>
+            <div class="success-message" id="successMessage">Registration Successful!</div>
+        </form>
+        <a href="{{ url_for('home') }}" class="back-button">Back to Home</a>
+    </div>
+
+    <script>
+        // Form validation function
+        function validateForm() {
+            const visitorName = document.getElementById('visitorName').value;
+            const nameRegex = /^[A-Za-z. ]+$/;
+            if (!nameRegex.test(visitorName)) {
+                alert('Visitor Name must only contain letters and dots for initials.');
+                return false;
+            }
+
+            return true; // Allow form to submit
+        }
+
+        // Show success message on form submission
+        document.getElementById('registrationForm').onsubmit = function () {
+            const successMessage = document.getElementById('successMessage');
+            successMessage.style.display = 'block'; // Show success message
+            return true; // Allow form submission
+        };
+    </script>
+
+</body>
+
+</html>

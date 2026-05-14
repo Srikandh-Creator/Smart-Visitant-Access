@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Softcopy</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Azonix&display=swap');
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', Arial, sans-serif;
+            background: #000;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            overflow-y: auto; /* Enable vertical scrolling */
+        }
+
+        header {
+            width: 100%;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(255, 255, 255, 0.2);
+        }
+
+        header h1 {
+            font-family: 'Azonix', sans-serif;
+            color: #bbff00;
+            font-size: 2em;
+            margin: 0;
+            text-shadow: 2px 2px 6px rgba(255, 255, 255, 0.5);
+        }
+
+        .form-container {
+            width: 90%;
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            text-align: center;
+            margin: 20px 0;
+            transition: transform 0.5s ease;
+        }
+
+        .form-container:hover {
+            transform: scale(1.05);
+        }
+
+        .form-container h2 {
+            color: #bbff00;
+            font-family: 'Azonix', sans-serif;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            color: #fff;
+            font-size: 1.1em;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .custom-file-input {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .custom-file-input input[type="file"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .custom-file-label {
+            display: block;
+            padding: 10px 20px;
+            font-size: 1em;
+            background: #bbff00;
+            color: #000;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .custom-file-label:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(187, 255, 0, 0.6);
+        }
+
+        input[type="text"], input[type="file"], button {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        input[type="text"]#purpose {
+            height: 50px; /* Increase the height of the purpose input field */
+            font-size: 16px; /* Increase the font size */
+        }
+
+        button {
+            padding: 12px 20px;
+            font-size: 1.2em;
+            background: #4CAF50;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #45a049;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(187, 255, 0, 0.6);
+        }
+
+        .extracted-text {
+            margin-top: 20px;
+            color: #fff;
+            white-space: pre-wrap;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.2);
+        }
+
+        .extracted-details, .purpose {
+            margin-top: 20px;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 1em;
+            font-weight: bold;
+            background: #bbff00;
+            color: #000;
+            border-radius: 12px;
+            text-decoration: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .back-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(187, 255, 0, 0.6);
+        }
+
+        .background-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.7;
+            object-fit: cover;
+            filter: blur(2px);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>SMART VISITANT ACCESS</h1>
+    </header>
+
+    <img src="static/clg1.jpg" alt="Background" class="background-image">
+
+    <div class="form-container">
+        <h2>Softcopy Upload</h2>
+        <form id="softcopyForm" method="POST" action="{{ url_for('softcopy') }}" enctype="multipart/form-data">
+            <label for="purpose">Purpose of the Visit:</label>
+            <input type="text" id="purpose" name="purpose" required>
+            <div class="custom-file-input">
+                <label for="file" class="custom-file-label">Choose File</label>
+                <input type="file" id="file" name="file" required accept="image/*">
+            </div>
+
+            <button type="submit">Upload</button>
+        </form>
+
+        {% if extracted_details %}
+        <div class="extracted-text">
+            <h3>Extracted Details</h3>
+            <p>{{ extracted_details }}</p>
+            <h3>Purpose of the Visit</h3>
+            <p>{{ purpose }}</p>
+        </div>
+        {% endif %}
+
+        <a href="{{ url_for('home') }}" class="back-button">Back to Home</a>
+    </div>
+</body>
+</html>

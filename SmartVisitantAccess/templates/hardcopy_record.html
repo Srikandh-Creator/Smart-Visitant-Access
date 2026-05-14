@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hardcopy Records</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Azonix&display=swap');
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', Arial, sans-serif;
+            background: #000;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            width: 100%;
+            background-color: #333;
+            color: white;
+            padding: 10px;
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0;
+            font-family: 'Azonix', sans-serif;
+            color: #bbff00;
+            text-shadow: 2px 2px 6px rgba(255, 255, 255, 0.5);
+        }
+
+        .records-container {
+            max-width: 900px;
+            margin: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            transition: transform 0.5s ease;
+            overflow-x: auto;
+        }
+
+        .records-container:hover {
+            transform: scale(1.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #333;
+            color: #fff;
+        }
+
+        .back-button {
+            padding: 12px 20px;
+            background-color: #bbff00;
+            color: #000;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            display: block;
+            width: 200px;
+            margin: 20px auto;
+            text-decoration: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .back-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(187, 255, 0, 0.6);
+        }
+
+        .background-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.2;
+            object-fit: cover;
+            filter: blur(2px);
+        }
+    </style>
+</head>
+
+<body>
+
+    <img src="static/clg1.jpg" alt="Background" class="background-image">
+
+    <header>
+        <h1>Hardcopy Records</h1>
+    </header>
+
+    <div class="records-container">
+        {% if records %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Details of the Visitor</th>
+                        <th>Purpose</th>
+                        <th>Mode of Registration</th>
+                        <th>Check-in Time</th>
+                        <th>Check-out Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td>{{ record.id }}</td>
+                        <td>{{ record.name }}</td>
+                        <td>{{ record.purpose }}</td>
+                        <td>{{ record.mode_of_registration }}</td>
+                        <td>{{ record.checkin_time }}</td>
+                        <td>{{ record.checkout_time }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No records found.</p>
+        {% endif %}
+    </div>
+
+    <a href="{{ url_for('home') }}" class="back-button">Back to Home</a>
+
+</body>
+
+</html>

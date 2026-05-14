@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hardcopy</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Azonix&display=swap');
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', Arial, sans-serif;
+            background: #000;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            overflow-y: auto;
+        }
+
+        header {
+            width: 100%;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(255, 255, 255, 0.2);
+        }
+
+        header h1 {
+            font-family: 'Azonix', sans-serif;
+            color: #bbff00;
+            font-size: 2em;
+            margin: 0;
+            text-shadow: 2px 2px 6px rgba(255, 255, 255, 0.5);
+        }
+
+        .container {
+            margin-top: 50px;
+            text-align: center;
+            width: 80%;
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            transition: transform 0.5s ease;
+            overflow-y: auto;
+            max-height: 80vh;
+        }
+
+        .container:hover {
+            transform: scale(1.05);
+        }
+
+        #camera {
+            width: 100%;
+            height: 400px;
+            border: 2px solid #333;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 18px;
+            cursor: pointer;
+            background-color: #bbff00;
+            color: #000;
+            border: none;
+            border-radius: 12px;
+            transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+        }
+
+        button:hover {
+            background-color: #a8e600;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(187, 255, 0, 0.6);
+        }
+
+        .output {
+            margin-top: 20px;
+        }
+
+        #extracted-text {
+            white-space: pre-wrap;
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        .back-button {
+            display: inline-block;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #000000;
+            background-color: #bbff00;
+            border-radius: 12px;
+            text-decoration: none;
+            transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+            margin-top: 20px;
+        }
+
+        .back-button:hover {
+            background-color: #a8e600;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(187, 255, 0, 0.6);
+        }
+
+        .background-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.7;
+            object-fit: cover;
+            filter: blur(2px);
+        }
+
+        .extracted-details, .purpose {
+            margin-top: 20px;
+        }
+    </style>
+    <script>
+        function captureImage() {
+            const video = document.querySelector('video');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imageData = canvas.toDataURL('image/png');
+            sendImageToServer(imageData);
+        }
+
+        function sendImageToServer(imageData) {
+            fetch('/hardcopy', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ image: imageData })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    alert('Data saved successfully.');
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+
+        function startCamera() {
+            const video = document.querySelector('video');
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(stream => {
+                    video.srcObject = stream;
+                })
+                .catch(error => {
+                    console.error('Error accessing camera:', error);
+                });
+        }
+
+        window.onload = startCamera;
+    </script>
+</head>
+<body>
+    <header>
+        <h1>Capture Hardcopy Document (ID Card)</h1>
+    </header>
+
+    <img src="static/clg1.jpg" alt="Background" class="background-image">
+
+    <div class="container">
+        <video id="camera" autoplay></video>
+
+        <br>
+        <button id="capture-btn" onclick="captureImage()">Capture Image</button>
+
+        <form method="POST">
+            <label for="purpose">Purpose of the Visit:</label>
+            <input type="text" id="purpose" name="purpose" required>
+            <button type="submit">Submit</button>
+        </form>
+
+        <div class="output">
+            <h3>Extracted Text:</h3>
+            <pre id="extracted-text"></pre>
+        </div>
+
+        <a href="{{ url_for('home') }}" class="back-button">Back to Home</a>
+    </div>
+
+    {% if extracted_details %}
+    <div class="extracted-details">
+        <h2>Extracted Details</h2>
+        <p>{{ extracted_details }}</p>
+    </div>
+    <div class="purpose">
+        <h2>Purpose of the Visit</h2>
+        <p>{{ purpose }}</p>
+    </div>
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@2.1.1/dist/tesseract.min.js"></script>
+
+    <script>
+        const camera = document.getElementById("camera");
+        const captureBtn = document.getElementById("capture-btn");
+        const extractedTextDiv = document.getElementById("extracted-text");
+
+        let extractedText = '';
+
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+                camera.srcObject = stream;
+            } catch (err) {
+                console.error("Error accessing camera: ", err);
+                alert("Error accessing camera. Please check your camera settings.");
+            }
+        }
+
+        window.onload = startCamera;
+
+        captureBtn.onclick = async function () {
+            const canvas = document.createElement("canvas");
+            const context = canvas.getContext("2d");
+            canvas.width = camera.videoWidth;
+            canvas.height = camera.videoHeight;
+            context.drawImage(camera, 0, 0, canvas.width, canvas.height);
+
+            Tesseract.recognize(
+                canvas.toDataURL("image/png"),
+                'eng',
+                {
+                    logger: (m) => console.log(m)
+                }
+            ).then(({ data: { text } }) => {
+                extractedText = text;
+                extractedTextDiv.textContent = text;
+            });
+        };
+    </script>
+</body>
+</html>
